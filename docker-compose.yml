@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: queue-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  mock-server:
+    build: ./server
+    container_name: queue-mock-server
+    ports:
+      - "8787:8787"
+    environment:
+      - NODE_ENV=production
+      - REDIS_URL=redis://redis:6379
+      - PORT=8787
+      - BASE_RELEASE_RATE=100
+      - TOTAL_CAPACITY=1000000
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: queue-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_BASE=http://localhost:8787
+      - VITE_WS_URL=ws://localhost:8787
+      - VITE_SSE_URL=http://localhost:8787
+    depends_on:
+      - mock-server
+    restart: unless-stopped

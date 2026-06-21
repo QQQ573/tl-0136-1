@@ -1,0 +1,16 @@
+{
+  "name": "queue-mock-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "stress": "node scripts/stress-600.js"
+  },
+  "dependencies": {
+    "ioredis": "^5.4.0",
+    "ws": "^8.18.0"
+  }
+}
